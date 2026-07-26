@@ -1,5 +1,5 @@
 from sqlmodel import SQLModel, Field
-from typing import Optional
+from typing import Optional, Annotated
 
 class User(SQLModel, table=True):
     __tablename__ = "users"
@@ -13,3 +13,7 @@ class UpdateUser(SQLModel):
     age: Optional[int] = None
     is_married: Optional[bool] = None
     
+
+class FormModel(SQLModel):
+    username: Annotated[str, Field(min_length=3)]
+    age: Annotated[int, Field(gt=0, le=120)]

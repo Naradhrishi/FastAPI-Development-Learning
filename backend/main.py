@@ -103,6 +103,6 @@ async def handle_form_submission(username: Annotated[str, Form(min_length=3)], a
         "age" : age,
         "file size": len(resume),
         # "file name" : resume.filename, # It neither gives title/filename etc. because it became raw bytes so a big disadvantage of using File() + bytes
-        # "file content" : resume[:100] # you would not get the content as well , will give internal server error unless u decode.
+        # "file content" : resume[:100] # you would not get the content as well, will give internal server error unless u decode.
     }
 

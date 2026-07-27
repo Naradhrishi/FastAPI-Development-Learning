@@ -1,5 +1,5 @@
 # ============= V3 =============
-from fastapi import FastAPI, Depends, HTTPException, status, Form, File
+from fastapi import FastAPI, Depends, HTTPException, status, Form, File, UploadFile
 from contextlib import asynccontextmanager
 from sqlmodel import Session, select
 from database import get_session, create_db_and_tables
@@ -8,7 +8,7 @@ from typing import List, Annotated
 from pathlib import Path
 from fastapi.responses import HTMLResponse
 from pydantic import Field
-
+import shutil
 
 
 # with and yield are called as context manager in Python and latest version support async with yield which is async context manager
@@ -100,18 +100,21 @@ def show_form():
 
 
 @app.post("/api/v5/submit_form")
-async def handle_form_submission(username: Annotated[str, Form(min_length=3)], age: Annotated[int, Form(gt=0, le=120)], resume: Annotated[bytes, File(...)] ):
+async def handle_form_submission(username: Annotated[str, Form(min_length=3)], age: Annotated[int, Form(gt=0, le=120)], resume: Annotated[UploadFile, File(...)] ):
 
-    file_path = UPLOAD_DIR / f'resume_{username}_{len(resume)}'
-    file_path.write_bytes(resume)
-
+    file_path = UPLOAD_DIR / f'{username}_{resume.filename}'
+    with open(file_path, 'wb') as buffer:
+        shutil.copyfileobj(resume.file, buffer)
 
     return {
         "name" : username,
         "age" : age,
-        "file size": len(resume),
+        "file size": file_path.stat().st_size,
+        "file name" : resume.filename,
+        "file content type" : resume.content_type
         # "file name" : resume.filename, # It neither gives title/filename etc. because it became raw bytes so a big disadvantage of using File() + bytes
         # "file content" : resume[:100] # you would not get the content as well, will give internal server error unless u decode.
         
+        # UploadFile type is very much flexible and it is mostly used for large file uploads as well.
     }
 

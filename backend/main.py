@@ -1,5 +1,5 @@
 # ============= V3 =============
-from fastapi import FastAPI, Depends, HTTPException, status, Form
+from fastapi import FastAPI, Depends, HTTPException, status, Form, File
 from contextlib import asynccontextmanager
 from sqlmodel import Session, select
 from database import get_session, create_db_and_tables
@@ -97,9 +97,12 @@ def show_form():
 
 
 @app.post("/api/v5/submit_form")
-async def handle_form_submission(username: Annotated[str, Form(min_length=3)], age: Annotated[int, Form(gt=0, le=120)] ):
+async def handle_form_submission(username: Annotated[str, Form(min_length=3)], age: Annotated[int, Form(gt=0, le=120)], resume: Annotated[bytes, File(...)] ):
     return {
         "name" : username,
-        "age" : age
+        "age" : age,
+        "file size": len(resume),
+        # "file name" : resume.filename, # It neither gives title/filename etc. because it became raw bytes so a big disadvantage of using File() + bytes
+        # "file content" : resume[:100] # you would not get the content as well , will give internal server error unless u decode.
     }
 

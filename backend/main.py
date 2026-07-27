@@ -90,6 +90,9 @@ app = FastAPI(lifespan = on_setup)
 
 
 # ============ V5 =============
+UPLOAD_DIR = Path("uploads")
+UPLOAD_DIR.mkdir(exist_ok=True)
+
 @app.get("/", response_class=HTMLResponse)
 def show_form():
     html_file = Path("index.html").read_text()
@@ -98,11 +101,17 @@ def show_form():
 
 @app.post("/api/v5/submit_form")
 async def handle_form_submission(username: Annotated[str, Form(min_length=3)], age: Annotated[int, Form(gt=0, le=120)], resume: Annotated[bytes, File(...)] ):
+
+    file_path = UPLOAD_DIR / f'resume_{username}_{len(resume)}'
+    file_path.write_bytes(resume)
+
+
     return {
         "name" : username,
         "age" : age,
         "file size": len(resume),
         # "file name" : resume.filename, # It neither gives title/filename etc. because it became raw bytes so a big disadvantage of using File() + bytes
         # "file content" : resume[:100] # you would not get the content as well, will give internal server error unless u decode.
+        
     }
 
